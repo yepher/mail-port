@@ -85,7 +85,7 @@ GitHub Actions runs the Swift and JavaScript tests on every push to `main` and o
 
 **Protect the PIN lock.** PINs are stored only as a salted PBKDF2-HMAC-SHA256 verifier with 200,000 rounds, and the verifier and failure counter live in the Keychain. Missing or unreadable security records leave the app locked.
 
-**Stay honest about the browser identity.** For known WebKit builds, the user agent adds conservative Safari version tokens while keeping the `MailPortPreview` identity. Unknown builds keep the plain identity. This helps sites detect the browser version, but doesn't provide official support, extra browser features, or passkeys. Passkeys need an associated domain or Apple's managed browser entitlement.
+**Stay honest about the browser identity.** The user agent adds the installed Safari's version, which macOS updates together with WebKit, while keeping the `MailPortPreview` identity. If that version can't be read, known WebKit builds use a verified baseline and unknown builds keep the plain identity. This helps sites detect the browser version, but doesn't provide official support, extra browser features, or passkeys. Passkeys need an associated domain or Apple's managed browser entitlement.
 
 ## Screenshots
 

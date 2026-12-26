@@ -2,6 +2,20 @@ import XCTest
 @testable import MailPortCore
 
 final class WorkspaceNavigationTests: XCTestCase {
+    func testGmailInboxKeepsThePageLoadedAndLeavesSignInAlone() {
+        func inbox(_ text: String) -> String? { GmailInbox.url(from: URL(string: text))?.absoluteString }
+        let home = GoogleService.gmail.url.absoluteString
+        XCTAssertEqual(inbox("https://mail.google.com/mail/u/0/#sent"), home)
+        XCTAssertEqual(inbox("https://mail.google.com/mail/u/0/#inbox/FMfcgz"), home)
+        XCTAssertEqual(inbox("https://mail.google.com/mail/u/1/?tab=rm#search/atlas"), "https://mail.google.com/mail/u/1/?tab=rm#inbox")
+        XCTAssertEqual(inbox("https://mail.google.com/mail/u/0/?view=cm&to=a"), home)
+        XCTAssertEqual(inbox("https://drive.google.com/drive/"), home)
+        XCTAssertNil(inbox(home))
+        XCTAssertNil(inbox(home + "?compose=new"))
+        XCTAssertNil(inbox("https://accounts.google.com/v3/signin/identifier"))
+        XCTAssertNil(GmailInbox.url(from: nil))
+    }
+
     private let work = Account(name: "Work", email: "alex@studio.com")
     private let personal = Account(name: "Personal", email: "alex@gmail.com")
     private let inbox = URL(string: "https://mail.google.com/mail/u/0/#search/atlas")!

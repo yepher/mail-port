@@ -200,6 +200,8 @@ struct EmbeddedApp: App {
                 Button(model.isDetached(model.selection) ? "Return View to Main Window" : "Pop Out View") { model.toggleDetached() }
                     .keyboardShortcut("p", modifiers: [.command, .option]).disabled(!canUsePage)
                 Divider()
+                Button("Open YouTube Link…") { model.showWindow(); model.showingYouTubeLink = true }.keyboardShortcut("l")
+                    .disabled(!model.canOpenYouTubeLink)
                 Button(model.currentBrowser?.videoPlayback.isPlaying == true ? "Pause Video" : "Play Video") { model.controlVideo("toggle") }
                     .disabled(!canUsePage || model.currentBrowser?.videoPlayback.hasVideo != true)
                 Button(model.poppedOutVideo != nil && model.poppedOutVideo == model.selection ? "Return Video to Tab" : "Pop Out Video") { model.controlVideo("popOut") }

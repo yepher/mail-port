@@ -94,7 +94,7 @@ private struct SidebarAccount: View {
         let above = WorkspaceTab.neighbor(of: tab, in: model.navigationTabs, offset: -1)
         let below = WorkspaceTab.neighbor(of: tab, in: model.navigationTabs, offset: 1)
         return SidebarRow(title: tab.service.shortTitle, symbol: tab.service.symbol, color: color, selected: model.selection == tab,
-            dragging: draggingRow == tab.id, label: name) { model.select(tab) } trailing: {
+            dragging: draggingRow == tab.id, label: name) { model.selectFromSidebar(tab) } trailing: {
             if model.hibernatedTabs[tab] != nil { HibernatedBadge() }
             TabActivityBadge(activity: model.tabActivity[tab], service: tab.service, now: now)
             if let browser = model.videoBrowser(for: tab) { VideoPlayingBadge(browser: browser) }

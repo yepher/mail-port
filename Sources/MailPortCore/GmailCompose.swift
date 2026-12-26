@@ -90,3 +90,17 @@ public enum ComposeError: LocalizedError, Equatable {
         }
     }
 }
+
+public enum GmailInbox {
+    /// Where to go to show the inbox from `current`, or nil to stay put: already there,
+    /// or still loading or signing in. Changing only the fragment keeps Gmail loaded.
+    public static func url(from current: URL?) -> URL? {
+        guard let current, !BrowserLinkRouting.isAuthenticationURL(current) else { return nil }
+        guard current.host?.lowercased() == "mail.google.com", current.path.hasPrefix("/mail/u/"),
+              var parts = URLComponents(url: current, resolvingAgainstBaseURL: false),
+              parts.queryItems?.contains(where: { $0.name == "view" }) != true else { return GoogleService.gmail.url }
+        if parts.fragment == "inbox" || parts.fragment?.hasPrefix("inbox?") == true { return nil }
+        parts.fragment = "inbox"
+        return parts.url
+    }
+}

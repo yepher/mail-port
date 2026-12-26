@@ -13,6 +13,15 @@ final class YouTubeLinkDropTests: XCTestCase {
         XCTAssertEqual(query?.first(where: { $0.name == "v" })?.value, "IHBNCtkQuGY")
         XCTAssertEqual(query?.first(where: { $0.name == "t" })?.value, "90")
     }
+    func testTypedLinksMayOmitTheScheme() {
+        let link = "https://www.youtube.com/watch?v=TCTKx5gwj88"
+        for text in [link, " www.youtube.com/watch?v=TCTKx5gwj88\n", "youtube.com/watch?v=TCTKx5gwj88", "youtu.be/TCTKx5gwj88"] {
+            XCTAssertEqual(YouTubeLinkDrop.typedURL(from: text)?.absoluteString, link, text)
+        }
+        for text in ["", "cat videos", "evil.test/watch?v=TCTKx5gwj88", "http://youtube.com/watch", "youtube.com@evil.test", "javascript:alert(1)"] {
+            XCTAssertNil(YouTubeLinkDrop.typedURL(from: text), text)
+        }
+    }
     func testMobileShortsAndPlaylistLinksNormalizeToYouTube() {
         XCTAssertEqual(YouTubeLinkDrop.url(from: "https://m.youtube.com/shorts/IHBNCtkQuGY")?.host, "www.youtube.com")
         XCTAssertNotNil(YouTubeLinkDrop.url(from: "https://youtube.com/playlist?list=demo"))

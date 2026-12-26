@@ -2,19 +2,34 @@ import Foundation
 
 /// A transparent compatibility suffix for the runtime WebKit engine.
 ///
-/// This never replaces WKWebView's generated user agent. The Safari version is
-/// a conservative engine compatibility baseline, not the installed Safari.app
-/// version; MailPort's own product identity remains visible in every case.
+/// This never replaces WKWebView's generated user agent. The version comes from the
+/// installed Safari, which macOS updates together with the system WebKit. If it can't
+/// be read, known engine builds use a verified baseline and others claim no version.
+/// MailPort's own product identity remains visible in every case.
 public struct WebKitBrowserIdentity: Equatable, Sendable {
     public let engineBuild: String
+    private let installedSafariVersion: String?
     private let appVersion: String
 
-    public init(engineBuild: String, appVersion: String = "0.2.1") {
+    public init(engineBuild: String, installedSafariVersion: String? = nil, appVersion: String = "0.2.1") {
         self.engineBuild = engineBuild
+        self.installedSafariVersion = installedSafariVersion
         self.appVersion = appVersion
     }
 
-    public var safariCompatibilityVersion: String? {
+    public var safariCompatibilityVersion: String? { validInstalledVersion ?? knownEngineVersion }
+
+    /// Only a plain dotted version may reach the user agent.
+    private var validInstalledVersion: String? {
+        guard let version = installedSafariVersion else { return nil }
+        let components = version.split(separator: ".", omittingEmptySubsequences: false)
+        guard (2...4).contains(components.count), components.allSatisfy({ component in
+            (1...4).contains(component.utf8.count) && component.utf8.allSatisfy { (48...57).contains($0) }
+        }) else { return nil }
+        return version
+    }
+
+    private var knownEngineVersion: String? {
         let components = engineBuild.split(separator: ".", omittingEmptySubsequences: false)
         guard components.count >= 2,
               components.allSatisfy({ component in

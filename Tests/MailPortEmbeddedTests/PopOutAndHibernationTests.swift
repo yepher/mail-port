@@ -41,6 +41,24 @@ final class PopOutAndHibernationTests: XCTestCase {
         WorkspaceTab(accountID: (account ?? work).id, service: service)
     }
 
+    @MainActor func testYouTubeLinksOpenOnlyInAnUnlockedYouTubeView() async throws {
+        let model = try await fixture(pin: "628493")
+        let link = "https://www.youtube.com/watch?v=TCTKx5gwj88"
+        XCTAssertFalse(model.openYouTubeLink(link))
+        await model.security.unlock(pin: "628493")
+        model.select(tab(.gmail))
+        XCTAssertFalse(model.canOpenYouTubeLink)
+        XCTAssertFalse(model.openYouTubeLink(link))
+        model.select(tab(.youtube))
+        XCTAssertTrue(model.canOpenYouTubeLink)
+        XCTAssertTrue(model.openYouTubeLink(link))
+        XCTAssertFalse(model.openYouTubeLink("https://evil.test"))
+        model.showingYouTubeLink = true
+        model.security.lock()
+        XCTAssertFalse(model.showingYouTubeLink)
+        XCTAssertFalse(model.openYouTubeLink(link))
+    }
+
     @MainActor func testPopOutMovesTheSamePageAndReturnsItOnce() async throws {
         let model = try await fixture()
         let calendar = tab(.calendar)

@@ -34,7 +34,7 @@ The name and color are labels only. The Google account is whichever one you sign
 
 ### Move around
 
-- **Switch views:** select a service in the sidebar, or press ⌘1–9. The first nine views show their shortcut.
+- **Switch views:** select a service in the sidebar, or press ⌘1–9. The first nine views show their shortcut. Select **Mail** again while it's showing to return to the inbox.
 - **Go To:** press ⌘T and type, such as `personal cal`, to find any account, service, or pinned page.
 - **Search every account:** press ⌥⌘F and enter a Gmail search. It runs in each account's Mail view, and you choose which account's results to see.
 - **Open a service:** select **Open Service** under an account. Mail, Calendar, Drive, Docs, Sheets, Slides, Contacts, Chat, Meet, YouTube, Gemini, Colab, and NotebookLM are available.
@@ -56,7 +56,9 @@ To bring the view back, press ⌘W in its window or select the X. Popped-out vie
 
 ### Control and pop out YouTube videos
 
-Drag a YouTube link from a browser or another app onto a YouTube view to open it in that account. Shared `youtu.be` links and plain-text URLs work too, and playback timestamps are preserved.
+In a YouTube view, press ⌘L or select **Open YouTube Link** in the toolbar, then paste a video link to play it in that account.
+
+You can also drag a YouTube link from a browser or another app onto a YouTube view to open it in that account. Shared `youtu.be` links and plain-text URLs work too, and playback timestamps are preserved.
 
 A green play indicator beside YouTube identifies the account currently playing video, including in a pop-out. Hover over it to see the video title. The indicator also appears on collapsed account headers and in tab-bar mode, and clears when playback pauses or ends.
 
@@ -200,6 +202,7 @@ MailPort checks for new versions automatically and asks before installing one. Y
 | Back or forward | ⌘[ or ⌘] |
 | Pop out a view, or return it | ⌥⌘P |
 | Keep a popped-out view on top | ⌃⌘P in its window |
+| Open a YouTube link, in a YouTube view | ⌘L |
 | Open the page in a browser | ⇧⌘O |
 | Copy the page's link | ⇧⌘C |
 | New email | ⌘N |

@@ -2,6 +2,19 @@ import XCTest
 @testable import MailPortCore
 
 final class BrowserIdentityTests: XCTestCase {
+    func testInstalledSafariVersionCoversEnginesNewerThanTheKnownList() {
+        let identity = WebKitBrowserIdentity(engineBuild: "22626.1.17.11.6", installedSafariVersion: "27.3")
+        XCTAssertEqual(identity.applicationNameForUserAgent, "Version/27.3 Safari/605.1.15 MailPortPreview/0.2.1")
+        XCTAssertEqual(WebKitBrowserIdentity(engineBuild: "20624.1.16", installedSafariVersion: "26.5.1").safariCompatibilityVersion, "26.5.1")
+    }
+
+    func testMalformedInstalledVersionsFallBackToTheEngine() {
+        for version in ["", "27", "27.", "27.3 beta", "27.3\n", "27.3) Chrome/1.0", "27.٣", "99999.1", "1.2.3.4.5"] {
+            XCTAssertNil(WebKitBrowserIdentity(engineBuild: "22626.1.17", installedSafariVersion: version).safariCompatibilityVersion, version)
+            XCTAssertEqual(WebKitBrowserIdentity(engineBuild: "20624.4.5", installedSafariVersion: version).safariCompatibilityVersion, "26.6", version)
+        }
+    }
+
     func testVerifiedAppleBuildsUseTheirConservativeReleaseBaseline() {
         let baselines = [
             "20624.1.16": "26.4",

@@ -55,6 +55,7 @@ struct EmbeddedWorkspaceView: View {
         .sheet(isPresented: $model.showingDownloads, onDismiss: { model.completeDownloadRetry() }) { DownloadsView(model: model) }
         .sheet(isPresented: $model.showingQuickSwitch) { QuickSwitcherView(model: model) }
         .sheet(isPresented: $model.showingPinEditor) { PinEditor(model: model) }
+        .sheet(isPresented: $model.showingYouTubeLink) { YouTubeLinkView(model: model) }
         .sheet(isPresented: $model.showingAccountSearch) { AccountSearchView(model: model) }
         .sheet(isPresented: $model.showingVideoOptions, onDismiss: { model.completeVideoOptions() }) {
             if let url = model.videoOptionsURL { YouTubeResolutionView(model: model, url: url) }
@@ -142,6 +143,8 @@ struct EmbeddedWorkspaceView: View {
             }
             ToolbarItemGroup(placement: .primaryAction) {
                 if model.selection?.service == .youtube {
+                    Button { model.showingYouTubeLink = true } label: { Label("Open YouTube Link", systemImage: "link.badge.plus") }
+                        .disabled(!model.canOpenYouTubeLink).help("Paste a YouTube link to play it here (⌘L)")
                     Button { model.controlVideo("popOut") } label: {
                         Label(model.poppedOutVideo != nil && model.poppedOutVideo == model.selection ? "Return Video" : "Pop Out Video", systemImage: "pip.enter")
                     }.disabled(model.currentBrowser?.videoPlayback.hasVideo != true)
@@ -262,6 +265,31 @@ struct EmbeddedWorkspaceView: View {
                 }
             }
         }
+    }
+}
+
+private struct YouTubeLinkView: View {
+    @ObservedObject var model: EmbeddedWorkspace
+    @Environment(\.dismiss) private var dismiss
+    @State private var link = ""
+    @FocusState private var focus: Bool
+    private var isValid: Bool { YouTubeLinkDrop.typedURL(from: link) != nil }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Open YouTube link").font(.title3.bold())
+            Text("It plays in \(model.selectedAccount?.name ?? "this account")’s YouTube view.").font(.callout).foregroundStyle(.secondary)
+            TextField("https://www.youtube.com/watch?v=…", text: $link).textFieldStyle(.roundedBorder).focused($focus)
+            if !isValid && !link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text("Enter a youtube.com or youtu.be link.").font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Open") { if model.openYouTubeLink(link) { dismiss() } }
+                    .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction).disabled(!isValid || !model.canOpenYouTubeLink)
+            }
+        }.padding(24).frame(width: 460).onAppear { focus = true }
     }
 }
 

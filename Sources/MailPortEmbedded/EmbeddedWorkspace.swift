@@ -30,6 +30,7 @@ final class EmbeddedWorkspace: ObservableObject {
     @Published var showingAccountSearch = false
     @Published var showingQuickSwitch = false
     @Published var showingPinEditor = false
+    @Published var showingYouTubeLink = false
     @Published var accountPendingRemoval: Account?
     @Published var errorMessage: String?
     @Published var pendingCompose: URL?
@@ -314,7 +315,7 @@ final class EmbeddedWorkspace: ObservableObject {
         showingHelp = false; showingNotifications = false; showingSecuritySettings = false
         showingBackupRestore = false; pendingBackup = nil; backupStatus = nil
         showingDownloads = false; pendingDownloadRetry = nil
-        showingQuickSwitch = false; showingPinEditor = false; showingAccountSearch = false; accountPendingRemoval = nil
+        showingQuickSwitch = false; showingPinEditor = false; showingYouTubeLink = false; showingAccountSearch = false; accountPendingRemoval = nil
         pendingCompose = nil; errorMessage = nil
         func dismissSheets(in window: NSWindow) {
             for sheet in window.sheets {
@@ -370,6 +371,14 @@ final class EmbeddedWorkspace: ObservableObject {
         persistTabs()
         prepareTabActivity()
         detachedViews[tab]?.window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Selecting Mail while it's already showing returns to the inbox.
+    func selectFromSidebar(_ tab: WorkspaceTab) {
+        let wasShowing = selection == tab && !isDetached(tab)
+        select(tab)
+        guard wasShowing, tab.service == .gmail, let browser = currentBrowser, let url = GmailInbox.url(from: browser.url) else { return }
+        browser.load(url)
     }
 
     func open(_ service: GoogleService, account: Account? = nil) {
@@ -848,6 +857,18 @@ final class EmbeddedWorkspace: ObservableObject {
         allowsYouTubeDownloads = enabled
         preferences.set(enabled, forKey: "youtubeMediaDownloads")
         if !enabled { cancelMediaDownload(); showingVideoOptions = false; pendingVideoSelection = false; videoOptionsURL = nil }
+    }
+
+    var canOpenYouTubeLink: Bool { !security.blocksAccess && selection?.service == .youtube && currentBrowser != nil }
+
+    /// Opens a typed or pasted link in the current YouTube view. Returns false if it can't.
+    @discardableResult
+    func openYouTubeLink(_ text: String) -> Bool {
+        guard canOpenYouTubeLink, let browser = currentBrowser, let url = YouTubeLinkDrop.typedURL(from: text) else { return false }
+        // The floating window is cropped to the old page's player.
+        if poppedOutVideo == selection { closeFloatingVideo() }
+        if loadsPages { browser.load(url) }
+        return true
     }
 
     var shareableVideoURL: URL? {

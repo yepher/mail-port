@@ -4,6 +4,18 @@ import XCTest
 import MailPortCore
 @testable import MailPortEmbedded
 
+final class BrowserUserAgentTests: XCTestCase {
+    @MainActor func testPagesSeeTheInstalledSafariVersionAndMailPort() async throws {
+        let safari = try XCTUnwrap(Bundle(path: "/Applications/Safari.app")?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+        let browser = BrowserTab(account: Account(name: "Fixture"), service: .gmail, store: .nonPersistent(), loadsInitialPage: false)
+        defer { browser.discardForSecurity() }
+        let value = try await browser.webView.evaluateJavaScript("navigator.userAgent")
+        let agent = try XCTUnwrap(value as? String)
+        print("USER AGENT:", agent)
+        XCTAssertTrue(agent.contains(" Version/\(safari) Safari/605.1.15 MailPortPreview/"), agent)
+    }
+}
+
 final class YouTubeLinkDropViewTests: XCTestCase {
     @MainActor func testURLAndPlainTextPasteboardsAreAcceptedOnlyForYouTube() throws {
         let browser = BrowserTab(account: Account(name: "Fixture"), service: .youtube, store: .nonPersistent(), loadsInitialPage: false)

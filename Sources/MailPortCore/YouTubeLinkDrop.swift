@@ -1,6 +1,12 @@
 import Foundation
 
 public enum YouTubeLinkDrop {
+    /// Typed links often omit the scheme, as in youtube.com/watch?v=….
+    public static func typedURL(from text: String) -> URL? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return url(from: text) ?? url(from: "https://" + text)
+    }
+
     /// Accept URL and plain-text pasteboard representations, preserving playback
     /// times and playlist context while normalizing shared/mobile hostnames.
     public static func url(from text: String) -> URL? {

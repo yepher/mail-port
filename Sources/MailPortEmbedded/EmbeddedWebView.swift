@@ -6,14 +6,16 @@ import WebKit
 import OSLog
 
 /// An experimental WebKit page. Its compatibility suffix retains MailPort's
-/// identity and uses a conservative baseline for a known system WebKit build.
+/// identity and reports the installed Safari version, which shares this WebKit.
 /// Browser OAuth tokens cannot establish this page's web session.
 @MainActor
 final class BrowserTab: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
-    static var browserIdentity: WebKitBrowserIdentity {
+    /// Read once: an update while MailPort runs doesn't change the WebKit it already loaded.
+    static let browserIdentity: WebKitBrowserIdentity = {
         let build = Bundle(for: WKWebView.self).object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
-        return WebKitBrowserIdentity(engineBuild: build)
-    }
+        let safari = Bundle(path: "/Applications/Safari.app")?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return WebKitBrowserIdentity(engineBuild: build, installedSafariVersion: safari)
+    }()
     static let todayURL = URL(string: "https://calendar.google.com/calendar/u/0/r/day")!
     let webView: WKWebView
     var account: Account
